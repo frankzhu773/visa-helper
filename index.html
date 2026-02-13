@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visa Form Auto-Fill</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Schengen Visa Application - Auto Fill</h1>
+        <div class="privacy-notice">Your images are sent to Google Cloud Vision and Gemini APIs for extraction. No data is stored on any server.</div>
+    </header>
+
+    <!-- Step indicators -->
+    <div class="steps">
+        <div class="step active" id="step-ind-1"><span>1</span> Upload & Extract</div>
+        <div class="step" id="step-ind-2"><span>2</span> Review & Edit</div>
+        <div class="step" id="step-ind-3"><span>3</span> Download PDF</div>
+    </div>
+
+    <!-- STEP 1: Upload -->
+    <section id="step-1" class="step-content">
+        <h2>Step 1: Upload Documents</h2>
+
+        <div class="doc-cards">
+            <!-- 1. Passport -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>Passport</h3>
+                    <span class="doc-status required" id="status-passport">Required</span>
+                </div>
+                <div class="upload-zone" id="upload-zone">
+                    <div class="icon">&#128196;</div>
+                    <p><strong>Drag & drop your passport photo here</strong></p>
+                    <p>or</p>
+                    <button class="upload-btn" id="upload-btn">Choose File</button>
+                    <input type="file" id="file-input" accept="image/*" style="display:none">
+                </div>
+                <div class="preview hidden" id="preview">
+                    <img id="preview-img" alt="Preview">
+                    <button class="btn btn-success" id="extract-btn">Extract Data</button>
+                </div>
+                <div id="processing" class="hidden">
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <p id="progress-text">Initializing...</p>
+                </div>
+            </div>
+
+            <!-- 2. Air Ticket -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>Air Ticket</h3>
+                    <span class="doc-status required" id="status-airticket">Optional</span>
+                </div>
+                <div class="doc-upload-row">
+                    <button class="upload-btn small" id="btn-airticket">Choose File</button>
+                    <input type="file" id="file-airticket" accept="image/*,application/pdf" style="display:none">
+                    <span class="doc-filename" id="name-airticket"></span>
+                </div>
+                <p class="doc-hint">Extracts destination country, arrival and departure dates</p>
+            </div>
+
+            <!-- 3. Hotel Booking -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>Hotel Booking</h3>
+                    <span class="doc-status required" id="status-hotel">Optional</span>
+                </div>
+                <div class="doc-upload-row">
+                    <button class="upload-btn small" id="btn-hotel">Choose File</button>
+                    <input type="file" id="file-hotel" accept="image/*,application/pdf" style="display:none">
+                    <span class="doc-filename" id="name-hotel"></span>
+                </div>
+                <p class="doc-hint">Extracts hotel name, address, telephone and e-mail</p>
+            </div>
+
+            <!-- 4. Bank Statement -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>Bank Statement</h3>
+                    <span class="doc-status required" id="status-bank">Optional</span>
+                </div>
+                <div class="doc-upload-row">
+                    <button class="upload-btn small" id="btn-bank">Choose File</button>
+                    <input type="file" id="file-bank" accept="image/*,application/pdf" style="display:none">
+                    <span class="doc-filename" id="name-bank"></span>
+                </div>
+                <p class="doc-hint">Extracts your residential address</p>
+            </div>
+
+            <!-- 5. Employment Letter -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>Employment Letter</h3>
+                    <span class="doc-status required" id="status-employment">Optional</span>
+                </div>
+                <div class="doc-upload-row">
+                    <button class="upload-btn small" id="btn-employment">Choose File</button>
+                    <input type="file" id="file-employment" accept="image/*,application/pdf" style="display:none">
+                    <span class="doc-filename" id="name-employment"></span>
+                </div>
+                <p class="doc-hint">Extracts current occupation, employer name, address and phone number</p>
+            </div>
+
+            <!-- 6. PR Re-entry Permit -->
+            <div class="doc-card">
+                <div class="doc-card-header">
+                    <h3>PR Re-entry Permit</h3>
+                    <span class="doc-status required" id="status-reentry">Optional</span>
+                </div>
+                <div class="doc-upload-row">
+                    <button class="upload-btn small" id="btn-reentry">Choose File</button>
+                    <input type="file" id="file-reentry" accept="image/*,application/pdf" style="display:none">
+                    <span class="doc-filename" id="name-reentry"></span>
+                </div>
+                <p class="doc-hint">Extracts NRIC, issue date, validity for entry permit and residence sections</p>
+            </div>
+        </div>
+
+        <div class="proceed-row">
+            <button class="btn btn-primary" id="proceed-to-2">Proceed to Review & Edit</button>
+        </div>
+    </section>
+
+    <!-- STEP 2: Review & Edit -->
+    <section id="step-2" class="step-content hidden">
+        <h2>Step 2: Review & Edit Extracted Data</h2>
+        <p class="hint">Fields highlighted in blue were auto-extracted. Please review and amend as needed.</p>
+
+        <div class="edit-card">
+            <h3>Personal Information</h3>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>1. Surname (Family name)</label>
+                    <input type="text" id="f-surname">
+                </div>
+                <div class="edit-field">
+                    <label>2. Surname at birth</label>
+                    <input type="text" id="f-surnameAtBirth">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>3. First name(s)</label>
+                    <input type="text" id="f-firstName">
+                </div>
+                <div class="edit-field">
+                    <label>4. Date of birth (DD-MM-YYYY)</label>
+                    <input type="text" id="f-dob" placeholder="DD-MM-YYYY">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>5. Place of birth</label>
+                    <input type="text" id="f-placeOfBirth">
+                </div>
+                <div class="edit-field">
+                    <label>6. Country of birth</label>
+                    <input type="text" id="f-countryOfBirth">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>7. Current nationality</label>
+                    <input type="text" id="f-nationality">
+                </div>
+                <div class="edit-field">
+                    <label>Nationality at birth (if different)</label>
+                    <input type="text" id="f-nationalityBirth">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>Other nationalities</label>
+                    <input type="text" id="f-otherNat">
+                </div>
+                <div class="edit-field">
+                    <label>8. Sex</label>
+                    <select id="f-sex">
+                        <option value="">--</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>9. Civil status</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Single"> Single</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Married"> Married</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Registered Partnership"> Reg. Partnership</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Separated"> Separated</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Divorced"> Divorced</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Widow(er)"> Widow(er)</label>
+                        <label class="radio-label"><input type="radio" name="civilStatus" value="Other"> Other</label>
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>11. National identity number</label>
+                    <input type="text" id="f-nationalId">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>10. Parental authority / legal guardian</label>
+                    <textarea id="f-parentalAuth" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Travel Document</h3>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>12. Type of travel document</label>
+                    <select id="f-docType">
+                        <option value="">--</option>
+                        <option value="Ordinary passport">Ordinary passport</option>
+                        <option value="Diplomatic passport">Diplomatic passport</option>
+                        <option value="Service passport">Service passport</option>
+                        <option value="Official passport">Official passport</option>
+                        <option value="Special passport">Special passport</option>
+                    </select>
+                </div>
+                <div class="edit-field">
+                    <label>13. Number of travel document</label>
+                    <input type="text" id="f-docNumber">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>14. Date of issue (DD-MM-YYYY)</label>
+                    <input type="text" id="f-docIssueDate" placeholder="DD-MM-YYYY">
+                </div>
+                <div class="edit-field">
+                    <label>15. Valid until (DD-MM-YYYY)</label>
+                    <input type="text" id="f-docValidUntil" placeholder="DD-MM-YYYY">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>16. Issued by (country)</label>
+                    <input type="text" id="f-docIssuedBy">
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Contact & Residence</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>19. Home address and e-mail</label>
+                    <textarea id="f-homeAddress" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>Telephone no.</label>
+                    <input type="text" id="f-telephone">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>20. Residence in a country other than the country of current nationality</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="residence" value="no" id="residence-no"> No</label>
+                        <label class="radio-label"><input type="radio" name="residence" value="yes" id="residence-yes"> Yes</label>
+                    </div>
+                </div>
+            </div>
+            <div id="residence-details" class="hidden">
+                <div class="edit-row">
+                    <div class="edit-field">
+                        <label>Residence permit or equivalent</label>
+                        <input type="text" id="f-residencePermitType" placeholder="e.g. Permanent resident">
+                    </div>
+                    <div class="edit-field">
+                        <label>No.</label>
+                        <input type="text" id="f-residencePermitNo">
+                    </div>
+                </div>
+                <div class="edit-row full">
+                    <div class="edit-field">
+                        <label>Valid until (DD-MM-YYYY)</label>
+                        <input type="text" id="f-residenceValidUntil" placeholder="DD-MM-YYYY">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Employment</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>*21. Current occupation</label>
+                    <input type="text" id="f-occupation">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>*22. Employer / educational establishment (name, address, telephone)</label>
+                    <textarea id="f-employer" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Trip Details</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>23. Purpose(s) of the journey</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-tourism"> Tourism</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-business"> Business</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-visiting"> Visiting family or friends</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-cultural"> Cultural</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-sports"> Sports</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-official"> Official visit</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-medical"> Medical reasons</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-study"> Study</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-transit"> Airport transit</label>
+                        <label class="checkbox-label"><input type="checkbox" id="purpose-other"> Other</label>
+                    </div>
+                    <input type="text" id="purpose-other-text" class="hidden" placeholder="Please specify">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>24. Additional information on purpose of stay</label>
+                    <textarea id="f-purposeDetails" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>25. Member State of main destination</label>
+                    <input type="text" id="f-mainDestination">
+                </div>
+                <div class="edit-field">
+                    <label>26. Member State of first entry</label>
+                    <input type="text" id="f-firstEntry">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>27. Number of entries requested</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="numEntries" value="single" id="entries-single"> Single entry</label>
+                        <label class="radio-label"><input type="radio" name="numEntries" value="two" id="entries-two"> Two entries</label>
+                        <label class="radio-label"><input type="radio" name="numEntries" value="multiple" id="entries-multiple"> Multiple entries</label>
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>Duration of stay (days)</label>
+                    <input type="text" id="f-stayDuration">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>Intended date of arrival (DD-MM-YYYY)</label>
+                    <input type="text" id="f-arrivalDate" placeholder="DD-MM-YYYY">
+                </div>
+                <div class="edit-field">
+                    <label>Intended date of departure (DD-MM-YYYY)</label>
+                    <input type="text" id="f-departureDate" placeholder="DD-MM-YYYY">
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Previous Applications</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>28. Fingerprints collected previously for the purpose of applying for a Schengen visa</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="fingerprints" value="no" id="fingerprints-no"> No</label>
+                        <label class="radio-label"><input type="radio" name="fingerprints" value="yes" id="fingerprints-yes"> Yes</label>
+                    </div>
+                </div>
+            </div>
+            <div id="fingerprints-details" class="hidden">
+                <div class="edit-row">
+                    <div class="edit-field">
+                        <label>Date, if known (DD-MM-YYYY)</label>
+                        <input type="text" id="f-fingerprintsDate" placeholder="DD-MM-YYYY">
+                    </div>
+                    <div class="edit-field">
+                        <label>Visa sticker number, if known</label>
+                        <input type="text" id="f-fingerprintsStickerNo">
+                    </div>
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>29. Entry permit - Issued by (country)</label>
+                    <input type="text" id="f-entryPermitIssuedBy" placeholder="Country">
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>Valid from (DD-MM-YYYY)</label>
+                    <input type="text" id="f-entryPermitFrom" placeholder="DD-MM-YYYY">
+                </div>
+                <div class="edit-field">
+                    <label>Until (DD-MM-YYYY)</label>
+                    <input type="text" id="f-entryPermitUntil" placeholder="DD-MM-YYYY">
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Accommodation & Host</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>*30. Inviting person(s) / hotel name</label>
+                    <textarea id="f-invitingPerson" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>Address and e-mail of host/hotel</label>
+                    <textarea id="f-hostAddress" rows="2"></textarea>
+                </div>
+                <div class="edit-field">
+                    <label>Telephone no.</label>
+                    <input type="text" id="f-hostTelephone">
+                </div>
+            </div>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>*31. Inviting company/organisation</label>
+                    <textarea id="f-invitingCompany" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="edit-row">
+                <div class="edit-field">
+                    <label>Contact person details</label>
+                    <textarea id="f-companyContact" rows="2"></textarea>
+                </div>
+                <div class="edit-field">
+                    <label>Company telephone</label>
+                    <input type="text" id="f-companyTelephone">
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>*32. Cost of Travelling and Living</h3>
+
+            <!-- Step 1: Who covers the cost? -->
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>Covered by</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="costCoveredBy" value="applicant" id="cost-applicant"> The applicant himself/herself</label>
+                        <label class="radio-label"><input type="radio" name="costCoveredBy" value="sponsor" id="cost-sponsor"> By a sponsor</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2.1: Applicant means of support -->
+            <div id="cost-applicant-section" class="hidden">
+                <div class="edit-row full">
+                    <div class="edit-field">
+                        <label>Means of support</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-cash" value="Cash"> Cash</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-cheques" value="Traveller's cheques"> Traveller's cheques</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-credit" value="Credit card"> Credit card</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-accom" value="Pre-paid accommodation"> Pre-paid accommodation</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-transport" value="Pre-paid transport"> Pre-paid transport</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-a-other" value="Other"> Other</label>
+                        </div>
+                        <input type="text" id="cost-a-other-text" class="hidden" placeholder="Please specify">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2.2: Sponsor details -->
+            <div id="cost-sponsor-section" class="hidden">
+                <div class="edit-row full">
+                    <div class="edit-field">
+                        <label>Sponsor (host, company, organisation)</label>
+                        <div class="radio-group">
+                            <label class="radio-label"><input type="radio" name="sponsorRef" value="field30" id="sponsor-field30"> Referred to in field 30</label>
+                            <label class="radio-label"><input type="radio" name="sponsorRef" value="field31" id="sponsor-field31"> Referred to in field 31</label>
+                            <label class="radio-label"><input type="radio" name="sponsorRef" value="other" id="sponsor-other"> Other</label>
+                        </div>
+                        <input type="text" id="sponsor-other-text" class="hidden" placeholder="Please specify sponsor">
+                    </div>
+                </div>
+                <div class="edit-row full">
+                    <div class="edit-field">
+                        <label>Means of support</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input type="checkbox" id="cost-s-cash" value="Cash"> Cash</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-s-accom" value="Accommodation provided"> Accommodation provided</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-s-allexp" value="All expenses covered during the stay"> All expenses covered during the stay</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-s-transport" value="Pre-paid transport"> Pre-paid transport</label>
+                            <label class="checkbox-label"><input type="checkbox" id="cost-s-other" value="Other"> Other</label>
+                        </div>
+                        <input type="text" id="cost-s-other-text" class="hidden" placeholder="Please specify">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Declaration</h3>
+            <div class="edit-row full">
+                <div class="edit-field">
+                    <label>Place and date</label>
+                    <input type="text" id="f-placeDate">
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-secondary" id="back-to-1">Back</button>
+            <button class="btn btn-primary" id="go-to-3">Generate Filled PDF</button>
+        </div>
+    </section>
+
+    <!-- STEP 3: Download -->
+    <section id="step-3" class="step-content hidden">
+        <h2>Step 3: Download Filled PDF</h2>
+        <div class="download-area">
+            <p class="success-msg">Your application form has been filled!</p>
+            <div id="pdf-preview-container">
+                <iframe id="pdf-preview" style="width:100%;height:600px;border:1px solid #ccc;border-radius:8px;"></iframe>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" id="back-to-2">Back to Edit</button>
+                <button class="btn btn-success" id="download-btn">Download PDF</button>
+                <button class="btn btn-secondary" id="start-over">Start Over</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="js/country-codes.js?v=21"></script>
+<script src="js/mrz-parser.js?v=21"></script>
+<script src="js/ocr.js?v=21"></script>
+<script src="js/gemini.js?v=21"></script>
+<script src="js/pdf-filler.js?v=21"></script>
+<script src="js/app.js?v=21"></script>
+</body>
+</html>

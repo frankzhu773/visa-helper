@@ -1,0 +1,168 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    line-height: 1.5;
+}
+.container { max-width: 800px; margin: 0 auto; padding: 20px; }
+header { text-align: center; padding: 20px 0; }
+header h1 { font-size: 1.4em; color: #003399; margin-bottom: 5px; }
+.privacy-notice {
+    background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 6px;
+    padding: 8px 14px; font-size: 0.8em; color: #2e7d32; display: inline-block;
+}
+
+/* Steps indicator */
+.steps {
+    display: flex; justify-content: center; gap: 5px; margin: 20px 0 30px;
+}
+.step {
+    padding: 8px 18px; border-radius: 20px; font-size: 0.85em;
+    background: #e0e0e0; color: #888; font-weight: 500;
+}
+.step span {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+    align-items: center; justify-content: center; background: #ccc;
+    color: #fff; font-size: 0.8em; margin-right: 5px;
+}
+.step.active { background: #003399; color: #fff; }
+.step.active span { background: #fff; color: #003399; }
+.step.done { background: #e8f5e9; color: #2e7d32; }
+.step.done span { background: #2e7d32; color: #fff; }
+
+/* Upload */
+.upload-zone {
+    border: 3px dashed #ccc; border-radius: 12px; padding: 50px 20px;
+    text-align: center; cursor: pointer; transition: all 0.3s; background: #fff;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: #003399; background: #f0f4ff; }
+.upload-zone .icon { font-size: 3em; margin-bottom: 10px; }
+.upload-zone p { margin: 5px 0; color: #666; }
+.upload-btn {
+    margin-top: 10px; padding: 10px 30px; background: #003399; color: #fff;
+    border: none; border-radius: 6px; cursor: pointer; font-size: 1em;
+}
+.upload-btn:hover { background: #002277; }
+.preview { margin-top: 20px; text-align: center; }
+.preview img {
+    max-width: 100%; max-height: 300px; border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 15px;
+}
+
+/* Processing */
+#processing { text-align: center; padding: 30px 0; }
+.progress-container {
+    width: 100%; max-width: 500px; margin: 15px auto;
+    background: #e0e0e0; border-radius: 10px; overflow: hidden; height: 16px;
+}
+.progress-bar {
+    height: 100%; background: linear-gradient(90deg, #003399, #0055cc);
+    width: 0%; transition: width 0.3s; border-radius: 10px;
+}
+#progress-text { color: #666; font-size: 0.9em; }
+
+/* Edit cards */
+.hint { color: #666; font-size: 0.85em; margin-bottom: 15px; }
+.edit-card {
+    background: #fff; border-radius: 10px; padding: 20px;
+    margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.edit-card h3 {
+    font-size: 1em; color: #003399; margin-bottom: 15px;
+    padding-bottom: 8px; border-bottom: 2px solid #e8eaf6;
+}
+.edit-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+}
+.edit-row.full { grid-template-columns: 1fr; }
+.edit-field label {
+    display: block; font-size: 0.78em; font-weight: 600;
+    color: #555; margin-bottom: 3px;
+}
+.edit-field input, .edit-field select, .edit-field textarea {
+    width: 100%; padding: 7px 10px; border: 1px solid #ddd; border-radius: 5px;
+    font-size: 0.9em; transition: border-color 0.2s;
+}
+.edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus {
+    outline: none; border-color: #003399; box-shadow: 0 0 0 2px rgba(0,51,153,0.08);
+}
+.edit-field textarea { resize: vertical; min-height: 50px; }
+.auto-filled {
+    background: #e3f2fd !important; border-color: #90caf9 !important;
+}
+
+/* Download area */
+.download-area { text-align: center; }
+.success-msg {
+    font-size: 1.1em; color: #2e7d32; font-weight: 600; margin-bottom: 20px;
+}
+
+/* Buttons */
+.btn-row { display: flex; gap: 10px; justify-content: center; margin: 25px 0; }
+.btn {
+    padding: 10px 25px; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 0.95em; font-weight: 500;
+}
+.btn-primary { background: #003399; color: #fff; }
+.btn-primary:hover { background: #002277; }
+.btn-secondary { background: #e0e0e0; color: #333; }
+.btn-secondary:hover { background: #ccc; }
+.btn-success { background: #2e7d32; color: #fff; }
+.btn-success:hover { background: #1b5e20; }
+
+/* Radio and checkbox groups */
+.radio-group, .checkbox-group {
+    display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px;
+}
+.radio-label, .checkbox-label {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 0.85em; font-weight: 400; color: #333; cursor: pointer;
+}
+.radio-label input, .checkbox-label input {
+    width: auto; margin: 0; cursor: pointer;
+}
+
+.hidden { display: none !important; }
+
+/* Document upload cards */
+.doc-cards { display: flex; flex-direction: column; gap: 16px; }
+.doc-card {
+    background: #fff; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.doc-card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+}
+.doc-card-header h3 {
+    font-size: 0.95em; color: #003399; margin: 0;
+}
+.doc-status {
+    font-size: 0.75em; padding: 3px 10px; border-radius: 12px;
+    font-weight: 600;
+}
+.doc-status.required { background: #fff3e0; color: #e65100; }
+.doc-status.analyzing { background: #e3f2fd; color: #1565c0; }
+.doc-status.done { background: #e8f5e9; color: #2e7d32; }
+.doc-status.error { background: #ffebee; color: #c62828; }
+.doc-upload-row {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.doc-hint {
+    font-size: 0.78em; color: #888; margin-top: 6px;
+}
+.doc-filename {
+    font-size: 0.82em; color: #333; font-weight: 500;
+}
+.upload-btn.small {
+    padding: 7px 18px; font-size: 0.85em;
+}
+.proceed-row {
+    text-align: center; margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+    .edit-row { grid-template-columns: 1fr; }
+    .steps { flex-wrap: wrap; }
+}
